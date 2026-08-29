@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayo Fitness | Train in Comfort</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        dayo: {
+                            dark: '#0a0a0a',
+                            darker: '#050505',
+                            card: '#141414',
+                            accent: '#d97706', // Premium Bronze/Amber
+                            accentHover: '#b45309',
+                            text: '#f3f4f6',
+                            muted: '#9ca3af'
+                        }
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(217, 119, 6, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d97706; }
+
+        /* Glassmorphism utilities */
+        .glass-nav {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .glass-card {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(217, 119, 6, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(217, 119, 6, 0.2);
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #f3f4f6 0%, #9ca3af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-accent {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 3D Canvas wrapper */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Image hover zoom */
+        .img-zoom-container { overflow: hidden; }
+        .img-zoom-container img {
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .img-zoom-container:hover img {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-dayo-accent selection:text-white">
+
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer">
+                    <span class="font-heading font-bold text-2xl tracking-tighter text-white">
+                        DAYO<span class="text-dayo-accent">.</span>
+                    </span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-sm font-medium text-dayo-muted hover:text-white transition-colors">Facilities</a>
+                    <a href="#gallery" class="text-sm font-medium text-dayo-muted hover:text-white transition-colors">Gallery</a>
+                    <a href="#memberships" class="text-sm font-medium text-dayo-muted hover:text-white transition-colors">Memberships</a>
+                    <a href="#contact" class="text-sm font-medium text-dayo-muted hover:text-white transition-colors">Location</a>
+                    <button class="bg-dayo-accent hover:bg-dayo-accentHover text-white px-6 py-2.5 rounded-full text-sm font-medium transition-all shadow-glow hover:scale-105">
+                        Free Day Pass
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-dayo-muted hover:text-white focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dayo-dark border-t border-gray-800">
+            <div class="px-2 pt-2 pb-6 space-y-1 sm:px-3 flex flex-col">
+                <a href="#features" class="px-3 py-3 text-base font-medium text-dayo-muted hover:text-white hover:bg-gray-900 rounded-md">Facilities</a>
+                <a href="#gallery" class="px-3 py-3 text-base font-medium text-dayo-muted hover:text-white hover:bg-gray-900 rounded-md">Gallery</a>
+                <a href="#memberships" class="px-3 py-3 text-base font-medium text-dayo-muted hover:text-white hover:bg-gray-900 rounded-md">Memberships</a>
+                <a href="#contact" class="px-3 py-3 text-base font-medium text-dayo-muted hover:text-white hover:bg-gray-900 rounded-md">Location</a>
+                <button class="mt-4 mx-3 bg-dayo-accent text-white px-5 py-3 rounded-md text-base font-medium">Get Free Day Pass</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="relative h-screen flex items-center justify-center overflow-hidden pt-20">
+        <!-- 3D Canvas Container -->
+        <div id="hero-canvas"></div>
+        
+        <!-- Hero Content -->
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto flex flex-col items-center">
+            <span class="text-dayo-accent font-medium tracking-widest uppercase text-sm mb-4 block opacity-0 animate-fade-in-up" style="animation-delay: 0.2s;">
+                Boutique Fitness Center
+            </span>
+            <h1 class="font-heading text-5xl md:text-7xl lg:text-8xl font-bold leading-tight mb-6 opacity-0 animate-fade-in-up" style="animation-delay: 0.4s;">
+                Train in <span class="text-gradient">Comfort.</span><br>
+                Modern <span class="text-gradient-accent">Equipment.</span><br>
+                Uncluttered Space.
+            </h1>
+            <p class="text-dayo-muted text-lg md:text-xl max-w-2xl mx-auto mb-10 opacity-0 animate-fade-in-up" style="animation-delay: 0.6s;">
+                Experience fitness without the friction. High-end machinery, ample floor space, and a calming environment designed for your focus.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-fade-in-up" style="animation-delay: 0.8s;">
+                <button class="bg-dayo-accent hover:bg-dayo-accentHover text-white px-8 py-4 rounded-full text-lg font-medium transition-all shadow-glow hover:scale-105 flex items-center justify-center gap-2">
+                    Get Your Free Day Pass <i class="fas fa-arrow-right text-sm"></i>
+                </button>
+                <a href="#features" class="bg-transparent border border-gray-600 hover:border-white text-white px-8 py-4 rounded-full text-lg font-medium transition-all hover:bg-white hover:text-black flex items-center justify-center">
+                    Explore Facilities
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center opacity-50 hover:opacity-100 transition-opacity animate-bounce">
+            <span class="text-xs uppercase tracking-widest mb-2 text-dayo-muted">Scroll</span>
+            <i class="fas fa-chevron-down text-dayo-accent"></i>
+        </div>
+    </section>
+
+    <section id="features" class="py-24 bg-dayo-darker relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-heading text-3xl md:text-5xl font-bold mb-4">The Dayo Experience</h2>
+                <p class="text-dayo-muted max-w-2xl mx-auto">Built around the philosophy that a clear space leads to a clear mind and a better workout.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="glass-card rounded-2xl p-8 tilt-element" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.1">
+                    <div class="w-14 h-14 bg-gray-900 rounded-xl flex items-center justify-center mb-6 border border-gray-800">
+                        <i class="fas fa-dumbbell text-2xl text-dayo-accent"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3">State-of-the-Art Equipment</h3>
+                    <p class="text-dayo-muted text-sm leading-relaxed">
+                        Biomechanically designed, premium machines that move with your body. Ample racks and free weights mean less waiting and more lifting.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-card rounded-2xl p-8 tilt-element" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.1">
+                    <div class="w-14 h-14 bg-gray-900 rounded-xl flex items-center justify-center mb-6 border border-gray-800">
+                        <i class="fas fa-leaf text-2xl text-dayo-accent"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3">Calm & Uncrowded</h3>
+                    <p class="text-dayo-muted text-sm leading-relaxed">
+                        We strictly cap our memberships to ensure an uncrowded floor. Enjoy advanced air filtration and routine sanitation for total peace of mind.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card rounded-2xl p-8 tilt-element" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.1">
+                    <div class="w-14 h-14 bg-gray-900 rounded-xl flex items-center justify-center mb-6 border border-gray-800">
+                        <i class="fas fa-vector-square text-2xl text-dayo-accent"></i>
+                    </div>
+                    <h3 class="font-heading text-xl font-bold mb-3">Spacious Functional Zones</h3>
+                    <p class="text-dayo-muted text-sm leading-relaxed">
+                        Dedicated areas for mobility, stretching, and functional training. Generous floor spacing allows you to move freely without bumping elbows.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-24 bg-dayo-dark relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                <div>
+                    <h2 class="font-heading text-3xl md:text-5xl font-bold mb-4">Inside Dayo</h2>
+                    <p class="text-dayo-muted max-w-xl">Take a look at our meticulously designed spaces, crafted to elevate your training session.</p>
+                </div>
+                <button class="mt-6 md:mt-0 text-dayo-accent hover:text-white transition-colors flex items-center gap-2">
+                    View Full Tour <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- CSS Grid Gallery -->
+            <div class="grid grid-cols-1 md:grid-cols-4 grid-rows-2 gap-4 h-[600px]">
+                <!-- Large Feature Image -->
+                <div class="md:col-span-2 md:row-span-2 rounded-2xl img-zoom-container relative group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop" alt="Spacious Free Weights Area" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                        <div>
+                            <h4 class="font-heading font-bold text-xl">Strength & Conditioning</h4>
+                            <p class="text-sm text-gray-300">Ample racks & custom flooring</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Top Right -->
+                <div class="md:col-span-2 md:row-span-1 rounded-2xl img-zoom-container relative group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1470&auto=format&fit=crop" alt="Modern Cardio Bay" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                        <div>
+                            <h4 class="font-heading font-bold text-lg">Cardio Bay</h4>
+                            <p class="text-sm text-gray-300">Connected premium consoles</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bottom Right 1 -->
+                <div class="md:col-span-1 md:row-span-1 rounded-2xl img-zoom-container relative group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1571388208497-71bedc66e932?q=80&w=1587&auto=format&fit=crop" alt="Functional Training Zone" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                        <div>
+                            <h4 class="font-heading font-bold text-lg">Functional Zone</h4>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bottom Right 2 -->
+                <div class="md:col-span-1 md:row-span-1 rounded-2xl img-zoom-container relative group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1590487988256-9ed24133863e?q=80&w=1456&auto=format&fit=crop" alt="Luxury Lockers" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                        <div>
+                            <h4 class="font-heading font-bold text-lg">Recovery & Lockers</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="memberships" class="py-24 bg-dayo-darker">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-heading text-3xl md:text-5xl font-bold mb-4">Simple, Transparent Memberships</h2>
+                <p class="text-dayo-muted max-w-2xl mx-auto">No hidden fees. Choose the tier that fits your lifestyle.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Day Pass -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col">
+                    <div class="mb-4">
+                        <span class="bg-gray-800 text-dayo-muted px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Visitor</span>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-2">Day Pass</h3>
+                    <div class="flex items-baseline gap-1 mb-6">
+                        <span class="text-4xl font-bold">$25</span>
+                        <span class="text-dayo-muted">/day</span>
+                    </div>
+                    <ul class="space-y-4 mb-8 flex-1 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Full facility access</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Towel service included</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Valid for 24 hours</li>
+                    </ul>
+                    <button class="w-full bg-transparent border border-gray-600 hover:border-dayo-accent hover:text-dayo-accent text-white py-3 rounded-xl font-medium transition-colors">
+                        Claim Pass
+                    </button>
+                </div>
+
+                <!-- Monthly Unlimited (Highlighted) -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col border-dayo-accent relative transform md:-translate-y-4 shadow-glow bg-gray-900/80">
+                    <div class="absolute top-0 right-8 transform -translate-y-1/2">
+                        <span class="bg-dayo-accent text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Most Popular</span>
+                    </div>
+                    <div class="mb-4">
+                        <span class="bg-dayo-accent/20 text-dayo-accent px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Member</span>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-2">Monthly Unlimited</h3>
+                    <div class="flex items-baseline gap-1 mb-6">
+                        <span class="text-4xl font-bold">$120</span>
+                        <span class="text-dayo-muted">/mo</span>
+                    </div>
+                    <ul class="space-y-4 mb-8 flex-1 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Unlimited 24/7 Access</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Guest pass (1/month)</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Free InBody Assessment</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Discount on Personal Training</li>
+                    </ul>
+                    <button class="w-full bg-dayo-accent hover:bg-dayo-accentHover text-white py-3 rounded-xl font-medium transition-colors shadow-lg">
+                        Join Now
+                    </button>
+                </div>
+
+                <!-- Annual VIP -->
+                <div class="glass-card rounded-3xl p-8 flex flex-col">
+                    <div class="mb-4">
+                        <span class="bg-gray-800 text-dayo-muted px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">VIP</span>
+                    </div>
+                    <h3 class="font-heading text-2xl font-bold mb-2">Annual Premier</h3>
+                    <div class="flex items-baseline gap-1 mb-6">
+                        <span class="text-4xl font-bold">$1,200</span>
+                        <span class="text-dayo-muted">/yr</span>
+                    </div>
+                    <ul class="space-y-4 mb-8 flex-1 text-sm text-gray-300">
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Save $240 annually</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> Dedicated Locker</li>
+                        <li class="flex items-center gap-3"><i class="fas fa-check text-dayo-accent"></i> 3 Free PT Sessions</li>
+                    </ul>
+                    <button class="w-full bg-transparent border border-gray-600 hover:border-dayo-accent hover:text-dayo-accent text-white py-3 rounded-xl font-medium transition-colors">
+                        View Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-dayo-dark relative overflow-hidden">
+        <!-- Abstract background shape -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-dayo-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-dayo-accent/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <h2 class="font-heading text-3xl md:text-4xl font-bold mb-12 text-center">Word on the Floor</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Review 1 -->
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="flex text-dayo-accent mb-4 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-6 italic">
+                        "The cleanest gym I've ever been to. Even during peak hours, the spacing makes it feel uncrowded. I never have to wait for a squat rack."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold">M</div>
+                        <div>
+                            <h5 class="text-sm font-bold">Marcus T.</h5>
+                            <span class="text-xs text-dayo-muted">Member since 2024</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 2 -->
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="flex text-dayo-accent mb-4 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-6 italic">
+                        "Finally, a facility that understands aesthetics and function. The equipment is top-tier, and the calm environment keeps me focused on my training."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold">S</div>
+                        <div>
+                            <h5 class="text-sm font-bold">Sarah L.</h5>
+                            <span class="text-xs text-dayo-muted">Member since 2025</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review 3 -->
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="flex text-dayo-accent mb-4 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 text-sm leading-relaxed mb-6 italic">
+                        "Got a day pass and immediately signed up for the annual. The locker rooms feel like a luxury hotel, and the staff is incredibly professional."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center font-bold">D</div>
+                        <div>
+                            <h5 class="text-sm font-bold">David R.</h5>
+                            <span class="text-xs text-dayo-muted">Visiting Member</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-[#030303] pt-20 pb-10 border-t border-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <!-- Brand Info -->
+                <div>
+                    <span class="font-heading font-bold text-3xl tracking-tighter text-white mb-6 block">
+                        DAYO<span class="text-dayo-accent">.</span>
+                    </span>
+                    <p class="text-dayo-muted text-sm leading-relaxed mb-6">
+                        Redefining the fitness experience through modern design, premium equipment, and calm spaces.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-dayo-muted hover:text-dayo-accent hover:bg-gray-800 transition-all"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-dayo-muted hover:text-dayo-accent hover:bg-gray-800 transition-all"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center text-dayo-muted hover:text-dayo-accent hover:bg-gray-800 transition-all"><i class="fab fa-facebook-f"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-heading font-bold text-lg mb-6">Explore</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-sm text-dayo-muted hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#features" class="text-sm text-dayo-muted hover:text-white transition-colors">Facilities & Space</a></li>
+                        <li><a href="#memberships" class="text-sm text-dayo-muted hover:text-white transition-colors">Memberships & Passes</a></li>
+                        <li><a href="#" class="text-sm text-dayo-muted hover:text-white transition-colors">Personal Training</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact & Hours -->
+                <div>
+                    <h4 class="font-heading font-bold text-lg mb-6">Contact</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i class="fas fa-clock text-dayo-accent mt-1"></i>
+                            <div>
+                                <span class="block text-sm text-white font-medium">Operating Hours</span>
+                                <span class="block text-sm text-dayo-muted">Mon - Fri: 5:00 AM - 11:00 PM</span>
+                                <span class="block text-sm text-dayo-muted">Weekends: 6:00 AM - 9:00 PM</span>
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-phone text-dayo-accent"></i>
+                            <span class="text-sm text-dayo-muted">+251 900 000 000</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fas fa-envelope text-dayo-accent"></i>
+                            <span class="text-sm text-dayo-muted">hello@dayofitness.com</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Location specific based on user requirements -->
+                <div>
+                    <h4 class="font-heading font-bold text-lg mb-6">Visit Us</h4>
+                    <div class="bg-gray-900 rounded-xl p-5 border border-gray-800 relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-dayo-accent/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="flex items-start gap-3 relative z-10">
+                            <i class="fas fa-map-marker-alt text-dayo-accent mt-1 text-lg"></i>
+                            <div>
+                                <p class="text-sm text-white font-medium mb-1">In front of the Africa Union</p>
+                                <p class="text-sm text-dayo-muted leading-relaxed">Addis Ababa, Ethiopia</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-800 relative z-10 flex items-center gap-2">
+                            <i class="fas fa-parking text-green-500"></i>
+                            <p class="text-xs text-dayo-muted">Ample parking available for your convenience.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-gray-900 text-center flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-xs text-dayo-muted">&copy; 2026 Dayo Fitness. All rights reserved.</p>
+                <div class="flex gap-4 text-xs text-dayo-muted">
+                    <a href="#" class="hover:text-white">Privacy Policy</a>
+                    <a href="#" class="hover:text-white">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js for Background 3D Effect -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Vanilla Tilt for 3D Cards -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        // --- 1. Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // --- 2. Navbar Scroll Effect ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-lg');
+                nav.style.background = 'rgba(5, 5, 5, 0.9)';
+            } else {
+                nav.classList.remove('shadow-lg');
+                nav.style.background = 'rgba(10, 10, 10, 0.7)';
+            }
+        });
+
+        // --- 3. CSS Animations & Keyframes styling dynamically ---
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from { opacity: 0; transform: translateY(30px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in-up {
+                animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // --- 4. Initialize Three.js 3D Background ---
+        window.onload = function() {
+            initThreeJS();
+        };
+
+        function initThreeJS() {
+            const container = document.getElementById('hero-canvas');
+            if(!container) return;
+
+            // Scene setup
+            const scene = new THREE.Scene();
+            
+            // Camera setup
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            // Renderer setup
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Particles Geometry - representing 'clean, structured data/space'
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 700;
+            const posArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i++) {
+                // Spread particles widely
+                posArray[i] = (Math.random() - 0.5) * 100;
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            // Material using Dayo brand color (accent bronze/amber #d97706)
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.15,
+                color: 0xd97706,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            // Create Mesh
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Add a subtle rotating geometric shape (Icosahedron) in the background
+            const geoShape = new THREE.IcosahedronGeometry(12, 1);
+            const matShape = new THREE.MeshBasicMaterial({ 
+                color: 0x333333, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.1
+            });
+            const shapeMesh = new THREE.Mesh(geoShape, matShape);
+            shapeMesh.position.set(10, 0, -10);
+            scene.add(shapeMesh);
+
+            // Mouse interaction logic
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX);
+                mouseY = (event.clientY - windowHalfY);
+            });
+
+            // Animation Loop
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const elapsedTime = clock.getElapsedTime();
+
+                // Rotate particles slowly
+                particlesMesh.rotation.y = elapsedTime * 0.05;
+                particlesMesh.rotation.x = elapsedTime * 0.02;
+
+                // Rotate abstract shape
+                shapeMesh.rotation.y += 0.002;
+                shapeMesh.rotation.x += 0.001;
+
+                // Gentle mouse parallax effect
+                targetX = mouseX * 0.001;
+                targetY = mouseY * 0.001;
+                
+                particlesMesh.rotation.y += 0.05 * (targetX - particlesMesh.rotation.y);
+                particlesMesh.rotation.x += 0.05 * (targetY - particlesMesh.rotation.x);
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+    </script>
+</body>
+</html>
